@@ -1,0 +1,131 @@
+BGP Practical Roadmap (Basic → Advanced)
+Phase 1: BGP Fundamentals
+
+1_Configure router hostname and loopback.
+2_Verify IP reachability between routers.
+3_Configure basic eBGP neighborship.
+4_Verify BGP states (Idle → Established).
+5_Advertise a network using network statement.
+6_View BGP table and routing table.
+7_Configure BGP router ID manually.
+8_Troubleshoot BGP neighbor not coming up.
+
+Phase 2: Route Advertisement
+
+9_Advertise loopback networks.
+10_Advertise multiple prefixes.
+11_Withdraw advertised routes.
+12_Advertise routes using redistribution.
+13_View advertised routes to neighbor.
+14_View received routes from neighbor.
+
+Phase 3: eBGP vs iBGP
+
+15_Configure iBGP between routers.
+16_Compare eBGP and iBGP behavior.
+17_Configure update-source loopback.
+18_Configure next-hop-self.
+19_Demonstrate iBGP split-horizon issue.
+
+Phase 4: BGP Attributes
+
+20_Manipulate Local Preference.
+21_Manipulate AS Path Prepending.
+22_Manipulate MED.
+23_Modify Origin attribute.
+24_Compare multiple paths and determine best path.
+25_Practice BGP best-path selection.
+
+Phase 5: Route Filtering
+
+26_Create basic prefix lists.
+27_Configure inbound prefix filtering.
+28_Configure outbound prefix filtering.
+29_Permit specific prefixes only.
+30_Block unwanted routes.
+31_Use AS-Path filters.
+32_Use Community filters.
+
+Phase 6: Route Maps & Policies
+
+33_Create basic route-map.
+34_Match prefix-list in route-map.
+35_Set Local Preference via route-map.
+36_Set MED via route-map.
+37_Set community values.
+38_Filter routes using route-map.
+39_Apply route-map inbound.
+40_Apply route-map outbound.
+
+Phase 7: Dual ISP Scenarios
+
+41_Configure dual-homed customer.
+42_Prefer ISP-A using Local Preference.
+43_Prefer ISP-B using MED.
+44_Perform AS Path Prepending.
+45_Configure primary/backup Internet links.
+46_Traffic engineering using BGP attributes.
+
+Phase 8: BGP Communities
+
+47_Create standard communities.
+48_Tag routes with communities.
+49_Match communities.
+50_Influence routing using communities.
+51_Customer-to-provider community scenarios.
+
+Phase 9: Service Provider Scenarios
+
+52_Customer eBGP to provider edge (PE).
+53_Internet transit provider configuration.
+54_Partial routing table simulation.
+55_Default route advertisement.
+56_Customer route filtering.
+57_Customer route leak prevention.
+58_Multi-customer BGP environment.
+
+Phase 10: MPLS VPN & Advanced
+
+59_MP-BGP basics.
+60_Configure VRFs.
+61_Configure Route Distinguisher (RD).
+62_Configure Route Targets (RT).
+63_MPLS L3VPN route exchange.
+64_Inter-VRF route leaking.
+65_BGP in MPLS VPN environment.
+
+Phase 11: High Availability
+
+66_Configure BFD with BGP.
+67_Fast failover testing.
+68_Configure BGP Graceful Restart.
+69_Route Reflector configuration.
+70_Configure redundant Route Reflectors.
+71_BGP Confederation basics.
+
+Phase 12: Troubleshooting Mastery
+
+72_Troubleshoot neighbor stuck in Idle.
+73_Troubleshoot neighbor stuck in Active.
+74_Troubleshoot ASN mismatch.
+75_Troubleshoot BGP authentication failure.
+76_Troubleshoot route not advertised.
+77_Troubleshoot route received but not installed.
+78_Troubleshoot unexpected best-path selection.
+79_Troubleshoot prefix-list issues.
+80_Troubleshoot route-map issues.
+81_Troubleshoot dual ISP path selection.
+82_Troubleshoot complete customer outage.
+
+Phase 13: Expert Labs
+
+83_Build full ISP topology with multiple customers.
+84_Deploy Route Reflectors.
+85_Configure dual transit providers.
+86_Configure Customer CE to PE BGP.
+87_Build MPLS L3VPN with MP-BGP.
+88_Design Internet routing policies.
+89_Implement BGP traffic engineering project.
+90_Perform end-to-end BGP troubleshooting scenario.
+
+Total: 90 BGP Practicals across 13 phases.
