@@ -1,0 +1,91 @@
+01_Configure Router Hostname and Loopback
+Why we did this
+
+Before configuring BGP, we need to prepare the router with a proper hostname and loopback interface.
+In a network containing multiple routers, each router should have a unique hostname for easy identification, configuration, monitoring, and troubleshooting.
+
+A loopback interface is a logical interface that remains operational as long as the router is functioning and the interface is administratively enabled.
+
+Unlike a physical interface, a loopback does not depend on a physical cable or port.
+In BGP networks, loopback addresses are commonly used for:
+
+Assigning a stable BGP Router ID.
+Establishing BGP neighbor sessions using loopback IP addresses.
+Providing a stable address for router management.
+Supporting routing protocols such as OSPF and BGP.
+
+Example:
+Consider a service provider network containing two routers.
+
+R1:
+Hostname: R1
+Loopback0: 1.1.1.1/32
+
+R2:
+Hostname: R2
+Loopback0: 2.2.2.2/32
+
+Both routers will later establish a BGP neighbor relationship.
+Instead of depending on physical interface IP addresses for router identification, we can use loopback IP addresses as stable identifiers.
+
+Important: Configuring a loopback does not automatically establish BGP connectivity. The routers must have IP reachability to each other's BGP neighbor addresses before a BGP session can be established.
+
+What will happen
+The router hostname changes from its default name to the configured name.
+A logical Loopback0 interface is created.
+The configured IP address is assigned to Loopback0.
+Loopback0 remains operational independently of physical interface status.
+The loopback IP can later be configured as the BGP Router ID.
+The loopback IP can also be used as the source address for BGP neighbor sessions.
+If a physical interface fails, the loopback remains available locally, although remote connectivity still depends on an alternative working path.
+
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Hostname makes router identification easier.
+Loopback provides a stable logical IP address.
+Loopback does not depend on physical interface status.
+Useful for BGP Router ID configuration.
+Useful for establishing BGP sessions through multiple physical paths.
+Simplifies network monitoring and troubleshooting.
+
+Disadvantages
+Loopback configuration alone does not establish connectivity between routers.
+Remote routers must have a route to the loopback IP.
+Loopback IP addresses must be planned carefully to avoid duplication.
+Configuring a loopback does not automatically configure BGP.
+Loopback-based BGP peering requires additional configuration, such as update-source, and appropriate reachability.
+Hence what came next
+
+Now both routers have unique hostnames and loopback IP addresses.
+
+However, they cannot establish a BGP neighbor relationship just because loopback interfaces exist.
+
+First, we need to configure physical interfaces and establish IP connectivity between the routers.
+
+After establishing connectivity, we can configure BGP Autonomous System Numbers (ASNs) and begin establishing BGP neighbor relationships.
+
+
+Router> enable
+Router# configure terminal
+Router(config)# hostname R1
+R1(config)# interface Loopback0
+R1(config-if)# ip address 1.1.1.1 255.255.255.255
+R1(config-if)# exit
+R1(config)# end
+R1# copy running-config startup-config
+
+Router> enable
+Router# configure terminal
+Router(config)# hostname R2
+R2(config)# interface Loopback0
+R2(config-if)# ip address 2.2.2.2 255.255.255.255
+R2(config-if)# exit
+R2(config)# end
+R2# copy running-config startup-config
+
+
+
+show ip interface brief
+show interfaces Loopback0
+show running-config interface Loopback0
+show ip route connected
