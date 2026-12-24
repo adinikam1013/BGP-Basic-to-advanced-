@@ -1,0 +1,73 @@
+02_Verify IP Reachability Between Routers
+
+Why we did this
+
+Before establishing BGP, routers must have IP connectivity.
+
+BGP uses TCP port 179 to establish neighbor sessions.
+
+If routers cannot reach each other's neighbor IP addresses, BGP will not establish.
+
+Example:
+
+R1: 192.168.12.1/30
+R2: 192.168.12.2/30
+What will happen
+Both routers establish physical interface connectivity.
+Connected routes are installed in their routing tables.
+R1 sends an ICMP Echo Request to R2.
+R2 responds with an ICMP Echo Reply.
+Successful ping confirms basic IP connectivity.
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Confirms IP connectivity.
+Identifies interface and addressing issues.
+Simplifies BGP troubleshooting.
+Disadvantages
+Successful ping does not guarantee BGP establishment.
+ICMP may work while TCP port 179 is blocked.
+Does not verify BGP neighbor configuration.
+Hence what came next
+
+IP connectivity is established, but routers are not exchanging BGP routes.
+
+Next, we configure BGP AS numbers and neighbor relationships.
+
+One-Shot Configuration
+R1# configure terminal
+R1(config)# interface GigabitEthernet0/0
+R1(config-if)# ip address 192.168.12.1 255.255.255.252
+R1(config-if)# no shutdown
+R1(config-if)# end
+ 
+R2# configure terminal
+R2(config)# interface GigabitEthernet0/0
+R2(config-if)# ip address 192.168.12.2 255.255.255.252
+R2(config-if)# no shutdown
+R2(config-if)# end
+Verification
+R1# show ip interface brief
+R1# show ip route connected
+R1# ping 192.168.12.2
+ 
+R2# show ip interface brief
+R2# show ip route connected
+R2# ping 192.168.12.1
+Expected Result
+Both interfaces show UP/UP.
+Ping succeeds between R1 and R2.
+Network 192.168.12.0/30 appears as directly connected.
+Routers are ready for BGP configuration.
+Summary
+
+Problem:
+
+BGP cannot establish without IP reachability between neighbor addresses.
+
+Solution:
+
+Configure interface IP addresses and verify connectivity using ping.
+
+Limitation:
+
+IP connectivity alone does not establish BGP.
