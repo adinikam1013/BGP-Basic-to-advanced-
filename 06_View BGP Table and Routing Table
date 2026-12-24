@@ -1,0 +1,101 @@
+06_View BGP Table and Routing Table
+
+Why we did this
+After advertising networks through BGP, we must verify where the routes are stored and whether they are installed in the routing table.
+
+BGP Table:
+Contains BGP prefixes and path information.
+Displays next-hop, AS_PATH, and other BGP attributes.
+Helps identify the best BGP path.
+
+Routing Table:
+Contains routes selected for forwarding.
+Includes connected, static, OSPF, and BGP routes.
+Determines where packets should be forwarded.
+
+Example:
+R1: AS 65001, Network 1.1.1.1/32
+R2: AS 65002, Network 2.2.2.2/32
+
+What will happen
+R1 receives 2.2.2.2/32 from R2.
+BGP stores the received prefix in its BGP table.
+BGP evaluates the path attributes and selects its best path.
+The best BGP path becomes eligible for installation in the routing table.
+If selected by the routing process, the route is installed.
+The router uses the routing table to forward traffic.
+
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Helps verify received BGP routes.
+Identifies the best BGP path.
+Helps troubleshoot missing routes.
+Confirms whether BGP routes are installed in the routing table.
+
+Disadvantages
+A route in the BGP table may not appear in the routing table.
+BGP best-path selection does not guarantee route installation.
+Multiple paths can make troubleshooting difficult.
+
+Hence what came next
+We can now identify BGP routes and verify whether they are installed in the routing table.
+
+However, when multiple paths exist, BGP must select the best path using its attributes.
+Next, we will learn how BGP selects the best path.
+
+One-Shot Configuration
+R1# configure terminal
+R1(config)# router bgp 65001
+R1(config-router)# network 1.1.1.1 mask 255.255.255.255
+R1(config-router)# end
+ 
+R2# configure terminal
+R2(config)# router bgp 65002
+R2(config-router)# network 2.2.2.2 mask 255.255.255.255
+R2(config-router)# end
+
+Verification
+show ip bgp
+show ip bgp summary
+show ip bgp 2.2.2.2
+show ip route
+show ip route bgp
+show ip route 2.2.2.2
+
+Verification commands are shown from R1.
+
+Expected Result
+
+BGP Table:
+
+R1# show ip bgp
+ 
+Network          Next Hop        Path
+*> 1.1.1.1/32    0.0.0.0         i
+*> 2.2.2.2/32    192.168.12.2    65002 i
+
+Routing Table:
+
+R1# show ip route bgp
+ 
+B 2.2.2.2/32 [20/0] via 192.168.12.2
+
+Explanation:
+
+* = Valid BGP path.
+> = Best BGP path.
+B = Route learned through BGP.
+20 = Administrative Distance of eBGP.
+0 = BGP metric (MED) in this example.
+65002 = AS_PATH.
+i = IGP origin code.
+Summary
+
+Problem:
+A route may exist in the BGP table but not in the routing table.
+
+Solution:
+Use show ip bgp to examine BGP paths and show ip route to verify installed routes.
+
+Limitation:
+When multiple BGP paths exist, the router must select the best path based on BGP attributes.
