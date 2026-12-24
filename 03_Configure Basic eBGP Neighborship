@@ -1,0 +1,73 @@
+03_Configure Basic eBGP Neighborship
+
+Why we did this
+
+Two routers belonging to different Autonomous Systems (AS) need eBGP to exchange routing information.
+
+eBGP establishes a neighbor relationship using TCP port 179.
+
+Example:
+
+R1: AS 65001, IP 192.168.12.1
+R2: AS 65002, IP 192.168.12.2
+
+Both routers are directly connected.
+
+What will happen
+R1 initiates a TCP connection with R2.
+Both routers exchange BGP OPEN messages.
+BGP verifies neighbor AS numbers and other parameters.
+Both routers exchange KEEPALIVE messages.
+BGP neighbor state becomes Established.
+Routers can now exchange BGP routes when prefixes are advertised.
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Establishes routing connectivity between different AS networks.
+Supports dynamic exchange of network prefixes.
+Provides scalable inter-AS routing.
+Disadvantages
+BGP configuration is more complex than basic static routing.
+Incorrect AS numbers prevent neighborship.
+Establishing neighborship alone does not advertise networks.
+Hence what came next
+
+BGP neighborship is established, but no networks are being advertised.
+
+Next, we configure BGP network advertisements to exchange routes.
+
+One-Shot Configuration
+R1# configure terminal
+R1(config)# router bgp 65001
+R1(config-router)# bgp router-id 1.1.1.1
+R1(config-router)# neighbor 192.168.12.2 remote-as 65002
+R1(config-router)# end
+ 
+R2# configure terminal
+R2(config)# router bgp 65002
+R2(config-router)# bgp router-id 2.2.2.2
+R2(config-router)# neighbor 192.168.12.1 remote-as 65001
+R2(config-router)# end
+Verification
+show ip bgp summary
+show ip bgp neighbors
+show ip bgp
+show tcp brief
+Expected Result
+BGP neighbor state becomes Established.
+TCP connection is established on port 179.
+Both routers recognize each other's AS numbers.
+show ip bgp summary displays a number under State/PfxRcd instead of a BGP state.
+Prefix count remains 0 because no networks have been advertised.
+Summary
+
+Problem:
+
+Routers in different Autonomous Systems cannot dynamically exchange BGP routes without establishing a BGP session.
+
+Solution:
+
+Configure BGP AS numbers and neighbor IP addresses using the remote-as command.
+
+Limitation:
+
+BGP neighborship alone does not advertise network prefixes.
