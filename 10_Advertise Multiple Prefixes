@@ -1,0 +1,93 @@
+10_Advertise Multiple Prefixes
+Why we did this
+In real networks, routers have multiple networks that need to be advertised through BGP.
+Instead of advertising only one prefix, BGP allows us to advertise multiple prefixes using separate network statements.
+
+Example:
+R1: AS 65001
+10.1.1.0/24
+10.1.2.0/24
+10.1.3.0/24
+
+R2: AS 65002
+20.1.1.0/24
+20.1.2.0/24
+
+What will happen
+BGP checks whether each prefix exists in the local routing table.
+R1 advertises three prefixes to R2.
+R2 advertises two prefixes to R1.
+Both routers receive the advertised prefixes.
+Valid best paths are installed in the routing table.
+
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Allows multiple network advertisements.
+Provides control over advertised prefixes.
+Simple to configure and verify.
+
+Disadvantages
+Each prefix requires a separate network statement.
+Managing hundreds of prefixes becomes difficult.
+Large routing tables consume router resources.
+Hence what came next
+
+Advertising multiple prefixes individually works, but managing large numbers of prefixes becomes difficult.
+
+To reduce routing table size and simplify advertisements, BGP supports route summarization.
+One-Shot Configuration
+R1# configure terminal
+R1(config)# ip route 10.1.1.0 255.255.255.0 Null0
+R1(config)# ip route 10.1.2.0 255.255.255.0 Null0
+R1(config)# ip route 10.1.3.0 255.255.255.0 Null0
+R1(config)# router bgp 65001
+R1(config-router)# network 10.1.1.0 mask 255.255.255.0
+R1(config-router)# network 10.1.2.0 mask 255.255.255.0
+R1(config-router)# network 10.1.3.0 mask 255.255.255.0
+R1(config-router)# end
+ 
+R2# configure terminal
+R2(config)# ip route 20.1.1.0 255.255.255.0 Null0
+R2(config)# ip route 20.1.2.0 255.255.255.0 Null0
+R2(config)# router bgp 65002
+R2(config-router)# network 20.1.1.0 mask 255.255.255.0
+R2(config-router)# network 20.1.2.0 mask 255.255.255.0
+R2(config-router)# end
+
+Note: Null0 routes are used only to demonstrate BGP advertisements. In production, advertise actual reachable networks. Null0 discards traffic matching those routes unless a more specific route exists.
+
+Verification
+show ip bgp
+show ip bgp summary
+show ip route bgp
+show ip bgp neighbors 192.168.12.2 advertised-routes
+show ip bgp neighbors 192.168.12.2 routes
+Expected Result
+
+On R1:
+R1# show ip bgp
+ 
+Network          Next Hop        Path
+*> 10.1.1.0/24   0.0.0.0         i
+*> 10.1.2.0/24   0.0.0.0         i
+*> 10.1.3.0/24   0.0.0.0         i
+*> 20.1.1.0/24   192.168.12.2    65002 i
+*> 20.1.2.0/24   192.168.12.2    65002 i
+R1 advertises three prefixes.
+R2 advertises two prefixes.
+Both routers receive the remote prefixes.
+Remote BGP routes are installed in the routing table.
+
+Summary
+
+Problem:
+
+Large networks require multiple BGP prefix advertisements.
+
+Solution:
+
+Configure multiple network statements under BGP.
+
+Limitation:
+
+Advertising individual prefixes increases configuration complexity and routing table size.
