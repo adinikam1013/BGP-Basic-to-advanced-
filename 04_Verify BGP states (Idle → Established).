@@ -1,0 +1,89 @@
+04_Verify BGP States (Idle → Established)
+
+Why we did this
+
+After configuring BGP neighbors, we must verify whether the BGP session is successfully established.
+
+BGP follows a Finite State Machine (FSM) containing six states.
+
+Idle
+Connect
+Active
+OpenSent
+OpenConfirm
+Established
+
+Understanding these states helps troubleshoot BGP neighbor issues.
+
+Example:
+
+R1: AS 65001
+R2: AS 65002
+Neighbor IP: 192.168.12.1 ↔ 192.168.12.2
+What will happen
+Idle: BGP initializes and prepares to establish a connection.
+Connect: BGP attempts to establish a TCP connection on port 179.
+Active: BGP retries TCP connection establishment after an unsuccessful attempt.
+OpenSent: Routers exchange BGP OPEN messages.
+OpenConfirm: Routers wait for KEEPALIVE messages.
+Established: BGP session is operational, and routes can be exchanged.
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Identifies BGP neighbor establishment issues.
+Helps troubleshoot TCP connectivity problems.
+Confirms successful BGP session establishment.
+Disadvantages
+Established state does not guarantee route advertisements.
+BGP states alone cannot identify every routing issue.
+Additional verification is required to confirm route exchange.
+Hence what came next
+
+BGP neighborship is established, but no networks have been advertised.
+
+Next, we configure BGP network advertisements.
+
+One-Shot Configuration
+R1# configure terminal
+R1(config)# router bgp 65001
+R1(config-router)# bgp router-id 1.1.1.1
+R1(config-router)# neighbor 192.168.12.2 remote-as 65002
+R1(config-router)# end
+ 
+R2# configure terminal
+R2(config)# router bgp 65002
+R2(config-router)# bgp router-id 2.2.2.2
+R2(config-router)# neighbor 192.168.12.1 remote-as 65001
+R2(config-router)# end
+Verification
+show ip bgp summary
+show ip bgp neighbors
+show ip bgp neighbors 192.168.12.2
+show tcp brief
+debug ip bgp
+undebug all
+
+Note: Use debug ip bgp carefully on production routers because debugging can consume resources.
+
+Expected Result
+R1# show ip bgp summary
+ 
+Neighbor        V    AS      MsgRcvd  MsgSent  State/PfxRcd
+192.168.12.2    4    65002   10       10       0
+BGP neighbor reaches Established state.
+TCP connection is successfully established.
+KEEPALIVE messages are exchanged.
+State/PfxRcd displays 0 because no prefixes are advertised.
+BGP session remains operational.
+Summary
+
+Problem:
+
+BGP neighbor configuration does not guarantee successful session establishment.
+
+Solution:
+
+Verify BGP states using show ip bgp summary and show ip bgp neighbors.
+
+Limitation:
+
+Established state confirms BGP connectivity but does not guarantee route exchange.
