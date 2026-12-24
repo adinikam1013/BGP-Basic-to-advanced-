@@ -1,0 +1,89 @@
+09_Advertise Loopback Networks
+Why we did this
+After establishing BGP neighborship, we need to advertise loopback networks so remote routers can reach them.
+Loopback interfaces provide stable IP addresses independent of physical interface status.
+BGP uses the network command to advertise loopback prefixes.
+
+Example:
+R1: AS 65001, Loopback0: 1.1.1.1/32
+R2: AS 65002, Loopback0: 2.2.2.2/32
+
+What will happen
+R1 advertises 1.1.1.1/32 to R2.
+R2 advertises 2.2.2.2/32 to R1.
+Both routers receive the remote loopback prefixes.
+BGP selects valid routes and installs them in the routing table.
+Both routers can communicate using their loopback addresses.
+
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Provides stable IP addresses for communication.
+Supports loopback-based BGP peering.
+Allows remote loopback reachability.
+Simplifies network management.
+
+Disadvantages
+Requires an exact matching route in the local routing table.
+Incorrect network statements prevent advertisements.
+Loopback reachability depends on the underlying network.
+
+Hence what came next
+Both routers can now advertise and reach remote loopback networks.
+However, advertising individual prefixes manually becomes difficult in large networks.
+Next, we will learn how to advertise multiple networks using BGP.
+
+One-Shot Configuration
+R1# configure terminal
+R1(config)# interface Loopback0
+R1(config-if)# ip address 1.1.1.1 255.255.255.255
+R1(config-if)# exit
+R1(config)# router bgp 65001
+R1(config-router)# network 1.1.1.1 mask 255.255.255.255
+R1(config-router)# end
+ 
+R2# configure terminal
+R2(config)# interface Loopback0
+R2(config-if)# ip address 2.2.2.2 255.255.255.255
+R2(config-if)# exit
+R2(config)# router bgp 65002
+R2(config-router)# network 2.2.2.2 mask 255.255.255.255
+R2(config-router)# end
+
+Verification
+show ip bgp
+show ip bgp summary
+show ip route bgp
+show ip route 2.2.2.2
+show ip bgp neighbors 192.168.12.2 advertised-routes
+ping 2.2.2.2 source Loopback0
+
+Note: Verification commands are from R1.
+
+Expected Result
+R1# show ip bgp
+ 
+Network          Next Hop        Path
+*> 1.1.1.1/32    0.0.0.0         i
+*> 2.2.2.2/32    192.168.12.2    65002 i
+R1# show ip route bgp
+ 
+B 2.2.2.2/32 [20/0] via 192.168.12.2
+R1 successfully advertises 1.1.1.1/32.
+R2 successfully advertises 2.2.2.2/32.
+Both routers learn remote loopback networks.
+Remote loopback routes appear in the routing table.
+Loopback-to-loopback ping succeeds.
+
+Summary
+
+Problem:
+
+Remote routers cannot reach loopback networks without routing information.
+
+Solution:
+
+Advertise loopback prefixes using the BGP network command.
+
+Limitation:
+
+Each advertised prefix requires an exact matching route in the local routing table.
