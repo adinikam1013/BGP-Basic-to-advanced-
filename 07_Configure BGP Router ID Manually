@@ -1,0 +1,91 @@
+07_Configure BGP Router ID Manually
+
+Why we did this
+
+Every BGP router requires a unique Router ID to identify itself during BGP communication.
+
+The BGP Router ID is a 32-bit value represented in IPv4 address format.
+
+By default, Cisco BGP selects the Router ID based on:
+
+Manually configured BGP Router ID (highest priority).
+Highest IPv4 address on an active loopback interface.
+Highest IPv4 address on an active physical interface.
+
+Manually configuring the Router ID ensures consistent identification.
+
+Example:
+
+R1: AS 65001, Router ID 1.1.1.1
+R2: AS 65002, Router ID 2.2.2.2
+What will happen
+BGP uses the manually configured Router ID.
+The Router ID is exchanged in BGP OPEN messages.
+Each router identifies its BGP neighbor using the received Router ID.
+Router identification remains consistent even if interface IP addresses change.
+The Router ID can also participate in BGP best-path tie-breaking.
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Provides consistent router identification.
+Prevents automatic Router ID changes.
+Simplifies BGP troubleshooting.
+Helps maintain predictable BGP behavior.
+Disadvantages
+Duplicate Router IDs can cause BGP session problems.
+Router IDs must be managed manually.
+Changing the Router ID requires a BGP session reset to take effect.
+Hence what came next
+
+BGP routers now have manually assigned Router IDs.
+
+However, BGP Router ID only identifies the router. It does not control which networks are advertised or which paths are selected.
+
+Next, we will explore BGP neighbor verification and troubleshooting.
+
+One-Shot Configuration
+R1# configure terminal
+R1(config)# router bgp 65001
+R1(config-router)# bgp router-id 1.1.1.1
+R1(config-router)# end
+ 
+R2# configure terminal
+R2(config)# router bgp 65002
+R2(config-router)# bgp router-id 2.2.2.2
+R2(config-router)# end
+
+Note: If BGP sessions are already established, a BGP process reset may be required for the new Router ID to take effect.
+
+Verification
+show ip bgp summary
+show ip bgp neighbors
+show running-config | section router bgp
+Expected Result
+
+On R1:
+
+R1# show ip bgp summary
+ 
+BGP router identifier 1.1.1.1, local AS number 65001
+
+On R2:
+
+R2# show ip bgp summary
+ 
+BGP router identifier 2.2.2.2, local AS number 65002
+R1 uses Router ID 1.1.1.1.
+R2 uses Router ID 2.2.2.2.
+Both routers have unique BGP Router IDs.
+Router IDs remain consistent unless manually changed.
+Summary
+
+Problem:
+
+Automatically selected BGP Router IDs may change when interface addressing changes or the BGP process restarts.
+
+Solution:
+
+Manually configure the BGP Router ID using the bgp router-id command.
+
+Limitation:
+
+Router ID identifies the BGP router but does not control route advertisements or path selection by itself.
