@@ -1,0 +1,98 @@
+05_Advertise a Network Using Network Statement
+
+Why we did this
+After establishing BGP neighborship, routers need to advertise their networks.
+The BGP network command allows a router to originate a prefix into BGP.
+
+The exact network and subnet mask must already exist in the local routing table.
+Example:
+
+R1: AS 65001, Loopback 1.1.1.1/32
+R2: AS 65002, Loopback 2.2.2.2/32
+
+R1 advertises 1.1.1.1/32 to R2.
+
+R2 advertises 2.2.2.2/32 to R1.
+
+What will happen
+BGP checks whether the configured network exists in the routing table.
+If an exact matching route exists, BGP originates the prefix.
+R1 advertises 1.1.1.1/32 to R2.
+R2 advertises 2.2.2.2/32 to R1.
+Both routers receive and install valid BGP routes.
+Remote loopback connectivity becomes available.
+
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Allows controlled network advertisements.
+Advertises only explicitly configured prefixes.
+Simple to configure and troubleshoot.
+
+Disadvantages
+Requires an exact matching route in the routing table.
+Manual configuration becomes difficult with many prefixes.
+Incorrect network statements prevent advertisements.
+Hence what came next
+
+The network command allows us to advertise specific prefixes.
+
+However, manually advertising numerous networks can become difficult.
+
+Next, we learn how to verify advertised and received BGP routes.
+
+One-Shot Configuration
+R1# configure terminal
+R1(config)# router bgp 65001
+R1(config-router)# network 1.1.1.1 mask 255.255.255.255
+R1(config-router)# end
+ 
+R2# configure terminal
+R2(config)# router bgp 65002
+R2(config-router)# network 2.2.2.2 mask 255.255.255.255
+R2(config-router)# end
+
+Verification
+show ip bgp summary
+show ip bgp
+show ip route bgp
+show ip bgp neighbors 192.168.12.2 advertised-routes
+show ip bgp neighbors 192.168.12.2 routes
+
+Note: The neighbor IP in the last two commands is for R1. Use 192.168.12.1 on R2.
+
+Expected Result
+
+On R1:
+
+R1# show ip bgp
+ 
+Network          Next Hop       Path
+*> 1.1.1.1/32    0.0.0.0        i
+*> 2.2.2.2/32    192.168.12.2   65002 i
+
+On R2:
+
+R2# show ip bgp
+ 
+Network          Next Hop       Path
+*> 1.1.1.1/32    192.168.12.1   65001 i
+*> 2.2.2.2/32    0.0.0.0        i
+R1 advertises 1.1.1.1/32.
+R2 advertises 2.2.2.2/32.
+Both routers receive remote BGP prefixes.
+Remote routes appear in the routing table.
+Both loopback addresses become reachable.
+
+Summary
+
+Problem:
+
+BGP neighborship is established, but no networks are being advertised.
+
+Solution:
+
+Use the BGP network statement to advertise prefixes that exist in the local routing table.
+
+Limitation:
+
+Each prefix requires a matching route and a network statement.
