@@ -1,0 +1,107 @@
+08_Troubleshoot BGP neighbor not coming up
+
+Why we did this
+
+After configuring BGP, the neighbor session may fail to reach the Established state.
+
+Common reasons include:
+
+Incorrect neighbor IP address.
+Incorrect remote AS number.
+Physical interface down.
+No IP reachability between neighbors.
+TCP port 179 blocked by ACL or firewall.
+Incorrect update-source configuration.
+Incorrect eBGP multihop configuration.
+BGP authentication mismatch.
+
+Example:
+
+R1: AS 65001, IP 192.168.12.1
+R2: AS 65002, IP 192.168.12.2
+
+R1 cannot establish BGP neighborship with R2.
+
+What will happen
+BGP attempts to establish a TCP connection.
+If connectivity fails, BGP remains in Connect/Active or retries from Idle.
+If AS numbers mismatch, the BGP OPEN message is rejected.
+If authentication fails, the TCP session cannot establish successfully.
+Once the issue is corrected, BGP progresses toward Established.
+Routers can exchange BGP routes after successful session establishment.
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Identifies BGP neighbor establishment failures.
+Helps isolate connectivity and configuration issues.
+Reduces troubleshooting time.
+Improves BGP operational knowledge.
+Disadvantages
+BGP states alone may not reveal the exact problem.
+Debugging can consume router resources.
+Established state does not guarantee successful route exchange.
+Hence what came next
+
+BGP neighbor troubleshooting ensures sessions are established successfully.
+
+However, even when BGP is Established, routes may not be exchanged correctly.
+
+Next, we will verify BGP route advertisements and received prefixes.
+
+One-Shot Configuration
+
+Example: Correcting an incorrect remote AS configuration on R1.
+
+R1# configure terminal
+R1(config)# router bgp 65001
+R1(config-router)# no neighbor 192.168.12.2 remote-as 65003
+R1(config-router)# neighbor 192.168.12.2 remote-as 65002
+R1(config-router)# end
+ 
+R2# configure terminal
+R2(config)# router bgp 65002
+R2(config-router)# neighbor 192.168.12.1 remote-as 65001
+R2(config-router)# end
+Verification
+show ip interface brief
+show ip route
+ping 192.168.12.2
+show ip bgp summary
+show ip bgp neighbors
+show running-config | section router bgp
+show logging
+show tcp brief
+
+Additional troubleshooting:
+
+debug ip bgp
+undebug all
+
+Note: Use debugging carefully on production routers.
+
+Expected Result
+R1# show ip bgp summary
+ 
+Neighbor        V    AS      State/PfxRcd
+192.168.12.2    4    65002   1
+Physical interfaces are UP/UP.
+IP connectivity is successful.
+Neighbor AS numbers match the expected configuration.
+TCP port 179 connectivity is established.
+BGP neighbor reaches Established state.
+State/PfxRcd displays the number of received prefixes.
+
+Note: The value 1 assumes R2 is advertising one accepted prefix. It may display 0 if no prefixes are received.
+
+Summary
+
+Problem:
+
+BGP neighbor fails to establish due to connectivity, configuration, or TCP-related issues.
+
+Solution:
+
+Verify IP connectivity, AS numbers, neighbor addresses, TCP port 179, and BGP states.
+
+Limitation:
+
+An Established BGP session does not guarantee that routes are being advertised or installed.
