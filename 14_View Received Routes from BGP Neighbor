@@ -1,0 +1,80 @@
+14_View Received Routes from BGP Neighbor
+
+Why we did this
+After verifying advertised routes, we need to check which prefixes are received from a BGP neighbor.
+BGP allows us to examine received routes using the received-routes command.
+
+Example:
+R1: AS 65001
+R2: AS 65002
+
+R2 advertises:
+20.1.1.0/24
+20.1.2.0/24
+20.1.3.0/24
+
+R1 needs to verify these received prefixes.
+
+What will happen
+R2 advertises prefixes to R1.
+R1 receives BGP UPDATE messages.
+R1 applies inbound routing policies.
+Permitted routes become eligible for BGP best-path selection.
+We verify the received prefixes and their attributes.
+
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Verifies incoming BGP prefixes.
+Helps troubleshoot missing routes.
+Identifies routes rejected by inbound policies.
+Simplifies BGP troubleshooting.
+
+Disadvantages
+received-routes generally requires inbound soft reconfiguration on traditional Cisco IOS.
+Storing received routes consumes additional memory.
+Received routes are not necessarily installed in the routing table.
+Hence what came next
+
+We can now verify routes received from BGP neighbors.
+
+However, receiving a prefix does not guarantee its installation in the routing table.
+
+Next, we will verify BGP best paths and route installation.
+
+One-Shot Configuration
+R1# configure terminal
+R1(config)# router bgp 65001
+R1(config-router)# neighbor 192.168.12.2 soft-reconfiguration inbound
+R1(config-router)# end
+
+Verification
+show ip bgp summary
+show ip bgp neighbors 192.168.12.2 received-routes
+show ip bgp neighbors 192.168.12.2 routes
+show ip bgp
+show ip route bgp
+Expected Result
+R1# show ip bgp neighbors 192.168.12.2 received-routes
+ 
+Network          Next Hop        Path
+20.1.1.0/24      192.168.12.2    65002 i
+20.1.2.0/24      192.168.12.2    65002 i
+20.1.3.0/24      192.168.12.2    65002 i
+R1 receives three prefixes from R2.
+received-routes displays routes received before inbound filtering.
+routes displays routes accepted from the neighbor.
+show ip bgp displays accepted BGP paths.
+show ip route bgp displays installed BGP routes.
+Summary
+
+Problem:
+
+We need to verify which prefixes are received from a BGP neighbor.
+
+Solution:
+
+Use show ip bgp neighbors <neighbor-IP> received-routes.
+
+Limitation:
+
+Received routes may be filtered, rejected, or not selected for routing table installation.
