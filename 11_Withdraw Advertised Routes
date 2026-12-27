@@ -1,0 +1,91 @@
+11_Withdraw Advertised Routes
+
+Why we did this
+
+Sometimes, we need to stop advertising specific networks to BGP neighbors.
+
+BGP allows us to withdraw previously advertised prefixes using the no network command.
+
+Example:
+
+R1: AS 65001
+
+10.1.1.0/24
+10.1.2.0/24
+10.1.3.0/24
+
+We want to stop advertising 10.1.3.0/24 while keeping the other two networks advertised.
+
+What will happen
+R1 removes 10.1.3.0/24 from its locally originated BGP routes.
+R1 sends a BGP UPDATE containing the withdrawn prefix.
+R2 removes the withdrawn path from its BGP table.
+R2 removes the route from its routing table if no alternative path exists.
+The remaining prefixes continue to be advertised.
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Provides control over advertised networks.
+Prevents unwanted route advertisements.
+Helps during network maintenance.
+Allows selective prefix withdrawal.
+Disadvantages
+Incorrect withdrawal can cause connectivity loss.
+Manual changes become difficult with multiple prefixes.
+Route withdrawal may temporarily affect traffic.
+Hence what came next
+
+We can manually advertise and withdraw individual prefixes.
+
+However, managing numerous prefixes using network statements becomes difficult.
+
+Next, we will learn BGP route summarization to reduce the number of advertised prefixes.
+
+One-Shot Configuration
+R1# configure terminal
+R1(config)# router bgp 65001
+R1(config-router)# no network 10.1.3.0 mask 255.255.255.0
+R1(config-router)# end
+Verification
+show ip bgp
+show ip bgp summary
+show ip bgp neighbors 192.168.12.2 advertised-routes
+show running-config | section router bgp
+
+On R2:
+
+show ip bgp
+show ip route bgp
+show ip route 10.1.3.0
+Expected Result
+
+On R1:
+
+R1# show ip bgp
+ 
+Network          Next Hop        Path
+*> 10.1.1.0/24   0.0.0.0         i
+*> 10.1.2.0/24   0.0.0.0         i
+
+On R2:
+
+R2# show ip route bgp
+ 
+B 10.1.1.0/24 [20/0] via 192.168.12.1
+B 10.1.2.0/24 [20/0] via 192.168.12.1
+10.1.3.0/24 is no longer advertised by R1.
+R2 removes the withdrawn BGP path.
+The remaining prefixes are unaffected.
+The original static or connected route on R1 remains unchanged.
+Summary
+
+Problem:
+
+Previously advertised BGP prefixes may no longer need to be advertised.
+
+Solution:
+
+Use the no network command to withdraw specific prefixes.
+
+Limitation:
+
+Manually managing advertisements and withdrawals becomes difficult in large networks.
