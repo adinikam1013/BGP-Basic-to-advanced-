@@ -1,0 +1,121 @@
+16_Configure iBGP Between Routers
+
+Why we did this
+
+iBGP allows routers within the same Autonomous System to exchange BGP routing information.
+
+Unlike eBGP, where routers belong to different AS numbers, iBGP routers use the same AS number.
+
+Example:
+
+R1:
+
+AS: 65001
+Loopback0: 1.1.1.1
+Physical IP: 192.168.12.1
+
+R2:
+
+AS: 65001
+Loopback0: 2.2.2.2
+Physical IP: 192.168.12.2
+
+Both routers establish iBGP using their loopback addresses.
+
+What will happen
+Both routers use AS 65001.
+Static routes provide loopback-to-loopback reachability.
+BGP establishes a TCP connection using loopback IP addresses.
+Both routers exchange BGP OPEN and KEEPALIVE messages.
+BGP neighbor state becomes Established.
+Both routers can exchange BGP prefixes.
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Exchanges BGP routes within the same AS.
+Supports stable loopback-based peering.
+Maintains AS_PATH information.
+Supports large enterprise and service-provider networks.
+Disadvantages
+Requires full-mesh peering by default.
+Requires reachability between BGP neighbor addresses.
+Does not automatically change the BGP next-hop.
+Routes learned from one iBGP neighbor are not advertised to another iBGP neighbor by default.
+Hence what came next
+
+iBGP allows routers within the same AS to exchange routes.
+
+However, when multiple iBGP routers exist, maintaining full-mesh connectivity becomes difficult.
+
+BGP Route Reflectors help overcome this limitation.
+
+One-Shot Configuration
+R1# configure terminal
+R1(config)# interface Loopback0
+R1(config-if)# ip address 1.1.1.1 255.255.255.255
+R1(config-if)# exit
+R1(config)# interface GigabitEthernet0/0
+R1(config-if)# ip address 192.168.12.1 255.255.255.252
+R1(config-if)# no shutdown
+R1(config-if)# exit
+R1(config)# ip route 2.2.2.2 255.255.255.255 192.168.12.2
+R1(config)# router bgp 65001
+R1(config-router)# bgp router-id 1.1.1.1
+R1(config-router)# neighbor 2.2.2.2 remote-as 65001
+R1(config-router)# neighbor 2.2.2.2 update-source Loopback0
+R1(config-router)# network 1.1.1.1 mask 255.255.255.255
+R1(config-router)# end
+ 
+R2# configure terminal
+R2(config)# interface Loopback0
+R2(config-if)# ip address 2.2.2.2 255.255.255.255
+R2(config-if)# exit
+R2(config)# interface GigabitEthernet0/0
+R2(config-if)# ip address 192.168.12.2 255.255.255.252
+R2(config-if)# no shutdown
+R2(config-if)# exit
+R2(config)# ip route 1.1.1.1 255.255.255.255 192.168.12.1
+R2(config)# router bgp 65001
+R2(config-router)# bgp router-id 2.2.2.2
+R2(config-router)# neighbor 1.1.1.1 remote-as 65001
+R2(config-router)# neighbor 1.1.1.1 update-source Loopback0
+R2(config-router)# network 2.2.2.2 mask 255.255.255.255
+R2(config-router)# end
+Verification
+show ip bgp summary
+show ip bgp neighbors
+show ip bgp
+show ip route
+show running-config | section router bgp
+Expected Result
+
+On R1:
+
+R1# show ip bgp summary
+ 
+Neighbor        V    AS      State/PfxRcd
+2.2.2.2         4    65001   1
+
+On R2:
+
+R2# show ip bgp summary
+ 
+Neighbor        V    AS      State/PfxRcd
+1.1.1.1         4    65001   1
+Both routers establish iBGP neighborship.
+BGP state becomes Established.
+Both routers exchange loopback prefixes.
+Both routers use AS 65001.
+Remote loopback routes are already installed through static routing, so they may not appear as BGP routes in the routing table.
+Summary
+
+Problem:
+
+Routers within the same AS need to exchange BGP routing information.
+
+Solution:
+
+Configure iBGP using the same AS number and establish neighborship through loopback interfaces.
+
+Limitation:
+
+iBGP requires full-mesh peering by default, which becomes difficult in large networks.
