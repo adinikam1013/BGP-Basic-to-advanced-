@@ -1,0 +1,144 @@
+
+20_Manipulate BGP AS_PATH Prepending
+
+Why we did this
+When multiple paths exist to reach our network, external BGP routers select their preferred path based on BGP attributes.
+
+AS_PATH is one of these attributes.
+
+By default, BGP prefers a shorter AS_PATH when higher-priority attributes are equal.
+
+AS_PATH Prepending allows us to make one path appear longer by adding our AS number multiple times.
+
+This helps influence inbound traffic toward our network.
+
+Example:
+
+R1: AS 65001 (Primary ISP)
+R2: AS 65001 (Backup ISP connection)
+R3: AS 65002 (External Router)
+Network: 10.1.1.0/24
+R1 advertises:
+
+AS_PATH: 65001
+
+R2 advertises:
+
+AS_PATH: 65001 65001 65001
+
+R3 generally prefers the shorter AS_PATH through R1, assuming higher-priority attributes are equal.
+
+What will happen
+R1 advertises 10.1.1.0/24 with the normal AS_PATH.
+R2 advertises the same network with AS_PATH prepending.
+R3 receives both advertisements.
+BGP compares the available paths.
+The shorter AS_PATH is preferred if earlier best-path criteria are equal.
+Inbound traffic prefers the path through R1.
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Helps influence inbound traffic.
+Simple to configure using route-maps.
+Useful for primary and backup ISP connections.
+Does not require changes on remote routers.
+Disadvantages
+Does not guarantee inbound traffic selection.
+Remote AS policies can override AS_PATH length.
+Excessive prepending increases AS_PATH length.
+Less effective when upstream providers apply Local Preference policies.
+Hence what came next
+AS_PATH Prepending helps influence inbound traffic.
+
+However, it does not guarantee that external routers will select our preferred path.
+
+Another BGP attribute, MED (Multi-Exit Discriminator), can influence which entry point a neighboring AS prefers.
+
+One-Shot Configuration
+Assumption:
+
+R1 and R2 belong to AS 65001 and advertise 10.1.1.0/24 to R3 in AS 65002.
+
+R1 uses the normal AS_PATH. R2 prepends AS 65001 three additional times.
+
+
+
+! R1 Configuration
+ 
+R1# configure terminal
+R1(config)# ip route 10.1.1.0 255.255.255.0 Null0
+R1(config)# router bgp 65001
+R1(config-router)# neighbor 192.168.13.3 remote-as 65002
+R1(config-router)# network 10.1.1.0 mask 255.255.255.0
+R1(config-router)# end
+ 
+! R2 Configuration
+ 
+R2# configure terminal
+R2(config)# ip route 10.1.1.0 255.255.255.0 Null0
+R2(config)# ip prefix-list PREPEND permit 10.1.1.0/24
+R2(config)# route-map AS-PREPEND permit 10
+R2(config-route-map)# match ip address prefix-list PREPEND
+R2(config-route-map)# set as-path prepend 65001 65001 65001
+R2(config-route-map)# exit
+R2(config)# route-map AS-PREPEND permit 20
+R2(config-route-map)# exit
+R2(config)# router bgp 65001
+R2(config-router)# neighbor 192.168.23.3 remote-as 65002
+R2(config-router)# neighbor 192.168.23.3 route-map AS-PREPEND out
+R2(config-router)# network 10.1.1.0 mask 255.255.255.0
+R2(config-router)# end
+ 
+! R3 Configuration
+ 
+R3# configure terminal
+R3(config)# router bgp 65002
+R3(config-router)# neighbor 192.168.13.1 remote-as 65001
+R3(config-router)# neighbor 192.168.23.2 remote-as 65001
+R3(config-router)# end
+Note: Physical interfaces and IP connectivity must already be configured. Null0 routes are used for advertisement testing only.
+
+Verification
+On R2:
+
+
+
+show ip bgp
+show ip bgp neighbors 192.168.23.3 advertised-routes
+show route-map
+show ip prefix-list
+On R3:
+
+
+
+show ip bgp
+show ip bgp 10.1.1.0
+show ip route 10.1.1.0
+Expected Result
+On R3:
+
+
+
+R3# show ip bgp
+ 
+Network          Next Hop        Path
+*> 10.1.1.0/24   192.168.13.1    65001 i
+*  10.1.1.0/24   192.168.23.2    65001 65001 65001 65001 i
+R3 receives two paths for 10.1.1.0/24.
+R1 advertises the normal AS_PATH.
+R2 advertises a prepended AS_PATH.
+R3 prefers R1 when higher-priority attributes are equal.
+R2 remains an alternative path.
+Summary
+Problem:
+
+We need to influence which path external networks use to reach our advertised prefixes.
+
+Solution:
+
+Use set as-path prepend to make a less-preferred path appear longer.
+
+Shorter AS_PATH = More Preferred, when higher-priority BGP attributes are equal.
+
+Limitation:
+
+AS_PATH Prepending cannot guarantee inbound traffic selection because remote BGP policies may override it.
