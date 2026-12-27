@@ -1,0 +1,106 @@
+17_Configure BGP Next-Hop-Self
+Why we did this
+By default, when an eBGP-learned route is advertised to an iBGP neighbor, BGP does not change the next-hop IP address.
+This can cause connectivity issues if the iBGP neighbor cannot reach the original next-hop address.
+The next-hop-self command solves this problem by changing the BGP next-hop to the advertising router's IP address.
+
+Example:
+R1:
+AS 65001
+Loopback0: 1.1.1.1
+
+R2:
+AS 65001
+Loopback0: 2.2.2.2
+
+R3:
+AS 65002
+Network: 30.1.1.0/24
+
+Connections:
+R1 ↔ R2: iBGP
+R2 ↔ R3: eBGP
+
+R3 advertises 30.1.1.0/24 to R2.
+R2 advertises this route to R1.
+
+Without next-hop-self, R1 sees R3's interface IP as the next hop, which may be unreachable.
+What will happen
+R3 advertises 30.1.1.0/24 to R2.
+R2 learns the route through eBGP.
+R2 advertises the route to R1 through iBGP.
+
+Without next-hop-self, the original next-hop remains unchanged.
+With next-hop-self, R2 changes the next-hop to 2.2.2.2.
+
+R1 forwards traffic toward R2 to reach 30.1.1.0/24.
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Resolves next-hop reachability issues.
+Simplifies iBGP routing.
+Prevents routes from becoming unusable due to unreachable next hops.
+Commonly used in service-provider networks.
+Disadvantages
+Requires proper routing toward the new next-hop.
+Incorrect configuration can cause routing issues.
+May cause traffic to pass through an additional router.
+Hence what came next
+
+Next-hop-self resolves next-hop reachability problems.
+
+However, iBGP still requires full-mesh peering by default.
+
+To overcome this limitation, we can configure BGP Route Reflectors.
+
+One-Shot Configuration
+
+Assumption: R1 and R2 already have an established loopback-based iBGP session. R2 and R3 have an established eBGP session.
+
+R2# configure terminal
+R2(config)# router bgp 65001
+R2(config-router)# neighbor 1.1.1.1 next-hop-self
+R2(config-router)# end
+Verification
+
+On R1:
+
+show ip bgp summary
+show ip bgp
+show ip bgp 30.1.1.0
+show ip route 2.2.2.2
+show ip route 30.1.1.0
+Expected Result
+
+Before next-hop-self:
+
+R1# show ip bgp
+ 
+Network          Next Hop        Path
+* 30.1.1.0/24    192.168.23.3    65002 i
+
+After next-hop-self:
+
+R1# show ip bgp
+ 
+Network          Next Hop        Path
+*> 30.1.1.0/24   2.2.2.2         65002 i
+R2 changes the next-hop to 2.2.2.2.
+R1 can resolve the next-hop through its routing table.
+The BGP route becomes eligible for installation.
+Traffic toward 30.1.1.0/24 is forwarded through R2.
+
+Note: The expected result assumes R1 can reach 2.2.2.2 and no other route prevents BGP installation.
+
+Summary
+
+Problem:
+
+An iBGP router receives a route with an unreachable next-hop address.
+
+Solution:
+
+Configure neighbor 1.1.1.1 next-hop-self on R2.
+
+Limitation:
+
+Next-hop-self changes the BGP next-hop but does not automatically establish IP connectivity to that next-hop.
