@@ -1,0 +1,78 @@
+13_View Advertised Routes to Neighbor
+Why we did this
+After advertising networks through BGP, we must verify which prefixes are being sent to neighboring routers.
+The advertised-routes command displays the BGP routes advertised to a specific neighbor.
+
+Example:
+
+R1: AS 65001
+R2: AS 65002
+
+R1 advertises:
+10.1.1.0/24
+10.1.2.0/24
+10.1.3.0/24
+
+What will happen
+R1 selects eligible BGP routes for advertisement.
+BGP applies outbound routing policies.
+R1 advertises permitted prefixes to R2.
+The advertised-routes command displays prefixes advertised to R2.
+We can identify missing or unwanted advertisements.
+
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Verifies outgoing BGP advertisements.
+Helps identify missing prefixes.
+Confirms outbound route filtering.
+Simplifies BGP troubleshooting.
+
+Disadvantages
+Does not confirm whether the neighbor accepts the routes.
+Does not confirm route installation on the neighbor.
+Requires additional verification on the receiving router.
+Hence what came next
+
+We can now verify which routes R1 advertises to R2.
+However, advertised routes may be rejected by the receiving router.
+Next, we must verify received BGP routes.
+One-Shot Configuration
+R1# configure terminal
+R1(config)# router bgp 65001
+R1(config-router)# network 10.1.1.0 mask 255.255.255.0
+R1(config-router)# network 10.1.2.0 mask 255.255.255.0
+R1(config-router)# network 10.1.3.0 mask 255.255.255.0
+R1(config-router)# end
+
+Note: The prefixes must already exist as exact matches in R1's routing table, and the BGP neighborship must be Established.
+
+Verification
+show ip bgp summary
+show ip bgp
+show ip bgp neighbors 192.168.12.2 advertised-routes
+show ip bgp neighbors 192.168.12.2
+Expected Result
+R1# show ip bgp neighbors 192.168.12.2 advertised-routes
+ 
+Network          Next Hop        Path
+*> 10.1.1.0/24   0.0.0.0         i
+*> 10.1.2.0/24   0.0.0.0         i
+*> 10.1.3.0/24   0.0.0.0         i
+R1 advertises three prefixes to R2.
+All configured prefixes appear in the advertised-routes output.
+Outbound advertisements are verified.
+Route acceptance on R2 still needs verification.
+
+Summary
+
+Problem:
+
+We need to verify which BGP prefixes are advertised to a neighbor.
+
+Solution:
+
+Use show ip bgp neighbors <neighbor-IP> advertised-routes.
+
+Limitation:
+
+Advertised routes do not guarantee that the neighbor accepts or installs them.
