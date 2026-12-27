@@ -1,0 +1,103 @@
+15_Configure iBGP Between Routers
+Why we did this
+
+Previously, we configured eBGP between routers belonging to different Autonomous Systems.
+However, routers within the same Autonomous System also need to exchange BGP routing information.
+
+For this, we use Internal BGP (iBGP).
+Example:
+
+R1: AS 65001, Loopback0: 1.1.1.1
+R2: AS 65001, Loopback0: 2.2.2.2
+
+Both routers belong to AS 65001.
+
+What will happen
+R1 establishes an iBGP session with R2.
+Both routers use the same AS number.
+BGP establishes a TCP connection on port 179.
+Neighbor state becomes Established.
+Both routers can exchange BGP prefixes.
+iBGP does not add the local AS number to AS_PATH when advertising routes internally.
+
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Exchanges BGP routes within the same AS.
+Supports large enterprise and service-provider networks.
+Allows BGP peering using loopback interfaces.
+Maintains AS_PATH information within the AS.
+
+Disadvantages
+iBGP requires full-mesh peering by default.
+Routes learned from one iBGP neighbor are not advertised to another iBGP neighbor by default.
+Loopback-based peering requires IP reachability.
+iBGP does not automatically change the next-hop address.
+Hence what came next
+
+iBGP allows routers within the same AS to exchange routes.
+
+However, as the number of routers increases, maintaining full-mesh iBGP sessions becomes difficult.
+
+To solve this scalability problem, BGP introduces Route Reflectors and Confederations.
+
+One-Shot Configuration
+
+Assumption: R1 and R2 are directly connected through 192.168.12.0/30, and their loopback addresses are reachable through static routes.
+
+R1# configure terminal
+R1(config)# ip route 2.2.2.2 255.255.255.255 192.168.12.2
+R1(config)# router bgp 65001
+R1(config-router)# bgp router-id 1.1.1.1
+R1(config-router)# neighbor 2.2.2.2 remote-as 65001
+R1(config-router)# neighbor 2.2.2.2 update-source Loopback0
+R1(config-router)# network 1.1.1.1 mask 255.255.255.255
+R1(config-router)# end
+ 
+R2# configure terminal
+R2(config)# ip route 1.1.1.1 255.255.255.255 192.168.12.1
+R2(config)# router bgp 65001
+R2(config-router)# bgp router-id 2.2.2.2
+R2(config-router)# neighbor 1.1.1.1 remote-as 65001
+R2(config-router)# neighbor 1.1.1.1 update-source Loopback0
+R2(config-router)# network 2.2.2.2 mask 255.255.255.255
+R2(config-router)# end
+
+Verification
+show ip bgp summary
+show ip bgp neighbors
+show ip bgp
+show ip route bgp
+show running-config | section router bgp
+Expected Result
+
+On R1:
+
+R1# show ip bgp summary
+ 
+Neighbor        V    AS      State/PfxRcd
+2.2.2.2         4    65001   1
+
+On R2:
+
+R2# show ip bgp summary
+ 
+Neighbor        V    AS      State/PfxRcd
+1.1.1.1         4    65001   1
+Both routers belong to AS 65001.
+iBGP neighborship reaches Established.
+Both routers exchange loopback prefixes.
+AS_PATH does not include AS 65001 for locally originated prefixes exchanged through iBGP.
+The remote loopback prefixes are already reachable through static routes, so they may not appear under show ip route bgp.
+Summary
+
+Problem:
+
+Routers within the same Autonomous System need to exchange BGP routing information.
+
+Solution:
+
+Configure iBGP using the same AS number and establish neighborship through loopback interfaces.
+
+Limitation:
+
+iBGP requires full-mesh connectivity by default and does not advertise routes learned from one iBGP peer to another iBGP peer.
