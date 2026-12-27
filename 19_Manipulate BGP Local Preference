@@ -1,0 +1,112 @@
+19_Manipulate BGP Local Preference
+
+Why we did this
+
+When a router has multiple paths to reach the same destination, BGP must select the best path.
+
+Local Preference allows us to control which exit path is preferred within our Autonomous System.
+
+Higher Local Preference is preferred.
+
+Default Local Preference on Cisco: 100.
+
+Example:
+
+R1: AS 65001
+R2: AS 65001
+R3: AS 65002
+R4: AS 65003
+
+R1 and R2 are connected through iBGP.
+
+R1 learns 30.1.1.0/24 from R3.
+
+R2 learns the same network from R4.
+
+We want traffic from AS 65001 to prefer the path through R1.
+
+Therefore:
+
+R1 path: Local Preference 200
+R2 path: Local Preference 100
+What will happen
+R1 receives 30.1.1.0/24 from R3.
+R2 receives 30.1.1.0/24 from R4.
+R1 assigns Local Preference 200.
+R2 uses Local Preference 100.
+Both paths are advertised within AS 65001 through iBGP.
+BGP prefers the path with Local Preference 200.
+Traffic exits AS 65001 through R1, assuming both paths are valid.
+Advantages and Disadvantages of this, hence what came next
+Advantages
+Controls outbound traffic from an AS.
+Higher Local Preference wins.
+Influences routing decisions across iBGP routers.
+Useful when multiple ISPs are connected.
+Disadvantages
+Local Preference is not advertised to eBGP neighbors.
+Does not directly control inbound traffic.
+Incorrect configuration can cause asymmetric routing.
+Requires proper route-policy configuration.
+Hence what came next
+
+Local Preference controls which exit path our AS prefers.
+
+However, it cannot directly influence how external Autonomous Systems send traffic toward us.
+
+For influencing inbound traffic, we can use AS_PATH prepending and other BGP attributes.
+
+One-Shot Configuration
+
+Assumption: eBGP and iBGP sessions are already established, and R1 and R2 exchange routes through iBGP.
+
+! R1 Configuration
+ 
+R1# configure terminal
+R1(config)# ip prefix-list TARGET permit 30.1.1.0/24
+R1(config)# route-map SET-LOCAL-PREF permit 10
+R1(config-route-map)# match ip address prefix-list TARGET
+R1(config-route-map)# set local-preference 200
+R1(config-route-map)# exit
+R1(config)# route-map SET-LOCAL-PREF permit 20
+R1(config-route-map)# exit
+R1(config)# router bgp 65001
+R1(config-router)# neighbor 192.168.13.3 route-map SET-LOCAL-PREF in
+R1(config-router)# end
+ 
+! R2 Configuration
+ 
+R2# configure terminal
+R2(config)# router bgp 65001
+R2(config-router)# bgp default local-preference 100
+R2(config-router)# end
+
+Note: 192.168.13.3 is R3's example eBGP neighbor address. The second route-map sequence permits other routes without changing their Local Preference.
+
+Verification
+show ip bgp
+show ip bgp 30.1.1.0
+show ip bgp summary
+show ip route 30.1.1.0
+show route-map
+Expected Result
+
+On R2, assuming both next hops are reachable:
+
+R2# show ip bgp 30.1.1.0
+ 
+Path 1:
+Next Hop: R1
+Local Preference: 200
+AS_PATH: 65002
+Best Path
+ 
+Path 2:
+Next Hop: R4
+Local Preference: 100
+AS_PATH: 65003
+R1 assigns Local Preference 200 to the selected prefix.
+R2 receives the higher Local Preference through iBGP.
+BGP selects the path through R1.
+Traffic toward 30.1.1.0/24 prefers R1.
+Other routes retain their normal Local Preference.
